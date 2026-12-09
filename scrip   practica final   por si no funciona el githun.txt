@@ -1,0 +1,623 @@
+=============
+R1
+===========
+enable
+conf t
+hostname R1
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+interface g0/0
+no shutdown
+exit
+interface g0/0.500
+encapsulation dot1q 500
+ip address 5.68.75.34 255.255.255.224
+description VLAN500
+standby version 2
+standby 500 ip 5.68.75.33
+ip helper-address 5.68.75.101
+no shutdown
+exit
+interface g0/0.300
+encapsulation dot1q 300
+ip address 5.68.64.2 255.255.248.0
+description VLAN300
+standby version 2
+standby 300 ip 5.68.64.1
+ip helper-address 5.68.75.101
+no shutdown
+exit
+interface gi0/0.999
+encapsulation dot1q 999 native
+no shutdown
+exit
+interface g0/0/0
+ip address 5.68.75.102 255.255.255.252
+description conexion a R3
+no shutdown
+exit
+ip route 5.68.75.104 255.255.255.252 5.68.75.101
+ip route 0.0.0.0 0.0.0.0 5.68.75.101
+end
+write memory
+
+
+==================
+R2
+===============
+enable
+conf t
+hostname R2
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+interface g0/1
+no shutdown
+exit
+interface g0/1.500
+encapsulation dot1q 500
+ip address 5.68.75.35 255.255.255.224
+description VLAN500
+standby version 2
+standby 500 ip 5.68.75.33
+standby 500 priority 150
+standby 500 preempt
+ip helper-address 5.68.75.105
+no shutdown
+exit
+interface g0/1.300
+encapsulation dot1q 300
+ip address 5.68.64.3 255.255.248.0
+description VLAN300
+standby version 2
+standby 300 ip 5.68.64.1
+standby 300 priority 150
+standby 300 preempt
+ip helper-address 5.68.75.105
+no shutdown
+exit
+interface gi0/1.999
+encapsulation dot1q 999 native
+no shutdown
+exit
+interface g0/1/0
+ip address 5.68.75.106 255.255.255.252
+description conexion a R3
+no shutdown
+exit
+ip route 5.68.75.100 255.255.255.252 5.68.75.105
+ip route 0.0.0.0 0.0.0.0 5.68.75.105
+end
+write memory
+
+
+===================
+R3
+=================
+enable
+conf t
+hostname R3-DHCP
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+interface g0/0/0
+ip address 5.68.75.101 255.255.255.252
+description conexion a R1
+no shutdown
+exit
+interface g0/1/0
+ip address 5.68.75.105 255.255.255.252
+description conexion a R2
+no shutdown
+exit
+interface g0/2/0
+ip address 5.68.75.97 255.255.255.252
+description conexion a SMC1
+no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+ip route 5.68.75.32 255.255.255.224 5.68.75.102
+ip route 5.68.64.0 255.255.248.0 5.68.75.102
+ip route 5.68.75.32 255.255.255.224 5.68.75.106
+ip route 5.68.64.0 255.255.248.0 5.68.75.106
+ip route 5.68.74.128 255.255.255.128 5.68.75.98
+ip route 5.68.74.0 255.255.255.128 5.68.75.98
+ip route 5.68.75.0 255.255.255.224 5.68.75.98
+ip route 5.68.75.64 255.255.255.224 5.68.75.98
+ip route 5.68.72.0 255.255.254.0 5.68.75.98
+ip dhcp excluded-address 5.68.74.129 5.68.74.138
+ip dhcp excluded-address 5.68.74.1 5.68.74.10
+ip dhcp excluded-address 5.68.75.1 5.68.75.10
+ip dhcp excluded-address 5.68.75.65 5.68.75.74
+ip dhcp excluded-address 5.68.72.1 5.68.72.10
+ip dhcp excluded-address 5.68.75.33 5.68.75.42
+ip dhcp excluded-address 5.68.64.1 5.68.64.10
+ip dhcp pool VLAN2
+network 5.68.74.128 255.255.255.128
+default-router 5.68.74.129
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN3
+network 5.68.74.0 255.255.255.128
+default-router 5.68.74.1
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN4
+network 5.68.75.0 255.255.255.224
+default-router 5.68.75.1
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN5
+network 5.68.75.64 255.255.255.224
+default-router 5.68.75.65
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN6
+network 5.68.72.0 255.255.254.0
+default-router 5.68.72.1
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN500
+network 5.68.75.32 255.255.255.224
+default-router 5.68.75.33
+dns-server 5.68.74.131
+exit
+ip dhcp pool VLAN300
+network 5.68.64.0 255.255.248.0
+default-router 5.68.64.1
+dns-server 5.68.74.131
+exit
+end
+write memory
+
+================
+SMC1
+=================
+enable
+conf t
+hostname SMC1
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+ip domain-name itla.local
+crypto key generate rsa general-keys modulus 2048
+username Admin secret Cisco123
+username 20260568 secret Cisco123
+ip ssh version 2
+line vty 0 15
+transport input ssh
+login local
+exit
+ip routing
+vlan 2
+name Servidores
+vlan 3
+name Empleados
+vlan 4
+name Finanzas
+vlan 5
+name TI
+vlan 6
+name WIFI
+vlan 7
+name nativa
+vlan 777
+name blackhole
+interface vlan 2
+description VLAN SERVIDORES
+ip address 5.68.74.129 255.255.255.128
+ip helper-address 5.68.75.97
+no shutdown
+exit
+interface vlan 3
+description VLAN EMPLEADOS
+ip address 5.68.74.1 255.255.255.128
+ip helper-address 5.68.75.97
+no shutdown
+exit
+interface vlan 4
+description VLAN FINANZAS
+ip address 5.68.75.1 255.255.255.224
+ip helper-address 5.68.75.97
+no shutdown
+exit
+interface vlan 5
+description VLAN TI
+ip address 5.68.75.65 255.255.255.224
+ip helper-address 5.68.75.97
+no shutdown
+exit
+interface vlan 6
+description VLAN WIFI
+ip address 5.68.72.1 255.255.254.0
+ip helper-address 5.68.75.97
+no shutdown
+exit
+interface range gi1/0/22-23
+channel-group 1 mode active
+no shutdown
+exit
+interface po1
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2,3,4,5,6,7
+switchport nonegotiate
+no shutdown
+exit
+interface g1/0/24
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6,7
+switchport nonegotiate
+no shutdown
+exit
+interface range gi1/0/1-21
+shutdown
+switchport mode access
+switchport access vlan 777
+exit
+interface range gi1/1/2-4
+shutdown
+switchport mode access
+switchport access vlan 777
+exit
+interface g1/1/1
+no switchport
+ip address 5.68.75.98 255.255.255.252
+description conexion a R3
+no shutdown
+exit
+ip route 5.68.75.32 255.255.255.224 5.68.75.97
+ip route 5.68.64.0 255.255.248.0 5.68.75.97
+ip route 0.0.0.0 0.0.0.0 5.68.75.97
+end
+write memory
+
+=================
+SW1
+=================
+enable
+conf t
+hostname SW1
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+vlan 500
+name Academicos
+vlan 300
+name Docentes/Estudiantes
+vlan 777
+name BlackHole
+vlan 999
+name Nativa
+ip dhcp snooping
+ip dhcp snooping vlan 500,300
+no ip dhcp snooping information option
+ip arp inspection vlan 500,300
+interface range f0/23-24
+channel-group 1 mode active
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface po1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+no shutdown
+exit
+interface g0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface range fa0/1-8
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface range fa0/10-16
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface range fa0/18-22
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface gi0/2
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface f0/9
+switchport mode access
+switchport access vlan 500
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface f0/17
+switchport mode access
+switchport access vlan 500
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+end
+write memory
+
+=======================
+SW2
+============================
+enable
+conf t
+hostname SW2
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+vlan 500
+name Academicos
+vlan 300
+name Docentes/Estudiantes
+vlan 777
+name BlackHole
+vlan 999
+name Nativa
+ip dhcp snooping
+ip dhcp snooping vlan 500,300
+no ip dhcp snooping information option
+ip arp inspection vlan 500,300
+interface g0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface range f0/23-24
+channel-group 1 mode active
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface po1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+no shutdown
+exit
+interface range fa0/1-5
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface range fa0/7-19
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface range fa0/21-22
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface gi0/2
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface fa0/6
+switchport mode access
+switchport access vlan 300
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface fa0/20
+switchport mode access
+switchport access vlan 300
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+spanning-tree vlan 300,500,999 root primary
+end
+write memory
+
+======================
+SW3
+=====================
+enable
+conf t
+hostname SW3
+banner motd #Saymon Alexander Suarez Santana 2026-0568#
+no ip domain-lookup
+vlan 2
+name Servidores
+vlan 3
+name Empleados
+vlan 4
+name Finanzas
+vlan 5
+name TI
+vlan 6
+name WIFI
+vlan 7
+name nativa
+vlan 777
+name blackhole
+ip dhcp snooping
+ip dhcp snooping vlan 2,3,4,5,6
+no ip dhcp snooping information option
+ip arp inspection vlan 3,4,5,6
+interface range gi0/1-2
+channel-group 1 mode passive
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface po1
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2,3,4,5,6,7
+switchport nonegotiate
+no shutdown
+exit
+interface range f0/1-3
+switchport mode access
+switchport access vlan 2
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface range f0/4-8
+switchport mode access
+switchport access vlan 3
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface range f0/9-11
+switchport mode access
+switchport access vlan 4
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface range f0/12-13
+switchport mode access
+switchport access vlan 5
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface range f0/14-18
+switchport mode access
+switchport access vlan 6
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface range f0/19-24
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+end
+write memory
+
+====================
+SW4
+======================
+enable
+conf t
+hostname SW4
+banner motd #Saymon Alexander Suarez Santana 2026-0568 #
+no ip domain-lookup
+vlan 6
+name WIFI
+vlan 7
+name nativa
+vlan 777
+name blackhole
+exit
+ip dhcp snooping
+ip dhcp snooping vlan 6,7
+no ip dhcp snooping information option
+ip arp inspection vlan 6,7
+interface gi0/2
+switchport mode access
+switchport access vlan 6
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+interface range f0/2-3
+switchport mode access
+switchport access vlan 6
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface g0/1
+ip dhcp snooping trust
+ip arp inspection trust
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6,7
+switchport nonegotiate
+no shutdown
+exit
+interface fa0/1
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+interface range f0/4-24
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+end
+write memory
+
+
+
+
+
+
+
+
+
+
