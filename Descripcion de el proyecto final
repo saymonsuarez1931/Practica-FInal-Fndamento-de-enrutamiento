@@ -1,0 +1,15 @@
+# Proyecto-Redes-Cisco-Packet-Tracer
+
+Proyecto de diseño e implementación de infraestructura de red empresarial en **Cisco Packet Tracer**: topología (`.pkt`), segmentación mediante VLANs, enrutamiento inter-VLAN y estático, redundancia HSRP, servicios DHCP/DNS, conectividad inalámbrica con WLC y respaldos de configuración CLI. **Saymon Suarez** (Matrícula: `2026-0568`)
+
+## Descripción del Proyecto
+
+Este proyecto consiste en el diseño, configuración y verificación de una infraestructura de red empresarial simulada en **Cisco Packet Tracer**, integrando segmentación mediante VLANs, enrutamiento estático con rutas de respaldo, alta disponibilidad mediante **HSRP**, asignación dinámica de direcciones con **DHCP** centralizado en `R3-DHCP`, servicios internos (`MAIL`, `DNS-WEB-INTRANET`, `FTP`) y conectividad inalámbrica gestionada mediante el controlador `WLC-3504`.
+
+## Alcance técnico implementado
+
+- **Conmutación y Segmentación VLAN:** Configuración de VLANs dedicadas para **Servidores** (`VLAN 2`), **Empleados** (`VLAN 3`), **Finanzas** (`VLAN 4`), **TI** (`VLAN 5`), **WIFI** (`VLAN 6`), subredes de gestión/usuarios (`VLAN 300` y `VLAN 500`) y **VLAN nativa** (`VLAN 999`) en los enlaces troncales hacia `R1` y `R2`.
+- **Enrutamiento Estático y Redundancia HSRP:** Enrutamiento estático entre `SMC1`, `R1`, `R2` y `R3-DHCP` con salida predeterminada (`0.0.0.0/0`) hacia el ISP (`209.165.200.226`) y ruta flotante de respaldo hacia `R1` (distancia administrativa `5`). Alta disponibilidad con **HSRP** en `R1` (prioridad `100`) y `R2` (Active, prioridad `150`) para las VLANs `300` (`5.68.64.1`) y `500` (`5.68.75.33`).
+- **Servicios DHCP, DNS y Servidores Internos:** Pools DHCP configurados en `R3-DHCP` para las VLANs `2`, `3`, `4`, `5`, `6`, `300` y `500` con servidor DNS `5.68.74.131` y rangos de direcciones excluidas, además de servidores con IP fija (`MAIL`, `DNS-WEB-INTRANET` y `FTP`) en la `VLAN 2`.
+- **Conectividad Inalámbrica:** Integración del controlador inalámbrico `WLC-3504` con IP fija (`5.68.72.2/23`, gateway `5.68.72.1`) dentro de la `VLAN 6`.
+- **Topología y Respaldo CLI:** Archivo `.pkt` de Packet Tracer y respaldos de configuración CLI por dispositivo (`R1`, `R2`, `R3-DHCP` y `SMC1`).
