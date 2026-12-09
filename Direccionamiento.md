@@ -17,8 +17,6 @@
 | **R3-DHCP** | `Gi0/2/0` | `5.68.75.97/30` | Enlace a SMC1 |
 | **R3-DHCP** | Interfaz al ISP | `209.165.200.225/29` | Valor supuesto; cambiar por el de la topología |
 
-> [!NOTE]
-> La IP de la interfaz hacia el ISP en **R3-DHCP** (`209.165.200.225/29`) y su siguiente salto (`209.165.200.226`) son valores de referencia; ajústalos según tu topología.
 
 ## Switch Multicapa (SMC1)
 
